@@ -11,10 +11,11 @@
   var KINGS = window.KINGS || [];
   var GICHUL = window.GICHUL || {};
   // 과목: index.html 이 주소(?s=invest)를 보고 정해 둔다. 과목마다 문제·기록·기록 옮기기 코드가 따로다
-  var SUBJECT = window.SUBJECT === "invest" ? "invest" : "hansa";
+  var SUBJECT = window.SUBJECT === "invest" || window.SUBJECT === "basic" ? window.SUBJECT : "hansa";
   var IS_INVEST = SUBJECT === "invest";
-  var STORE_KEY = IS_INVEST ? "invest1-v1" : "hansa1-v2";
-  var OLD_KEY = IS_INVEST ? "" : "hansa1-v1";
+  var IS_BASIC = SUBJECT === "basic"; // 한국사 기본: 개념·실전만, 실전도 4지선다
+  var STORE_KEY = IS_INVEST ? "invest1-v1" : IS_BASIC ? "basic1-v1" : "hansa1-v2";
+  var OLD_KEY = IS_INVEST || IS_BASIC ? "" : "hansa1-v1";
   var CIRCLED = ["①", "②", "③", "④", "⑤"];
   var TOTAL_WEIGHT = ERAS.reduce(function (s, e) { return s + e.weight; }, 0);
   var ERA_BY_ID = {};
@@ -58,14 +59,14 @@
     },
   } : {
     concept: {
-      eyebrow: "Korean History · 1급 · 개념",
+      eyebrow: "Korean History · 심화 · 개념",
       headline: "한 문제씩, 개념부터 단단하게",
       leadKey: "번호를 누르거나 클릭해서 고르면 보기마다 바로 밑에 설명이 붙습니다. 확인하고 Enter 로 다음 문제.",
       leadTouch: "보기를 누르면 바로 밑에 설명이 붙습니다. 확인하고 아래 다음 문제 버튼으로 넘어가세요.",
       stats: "개념 문제",
     },
     exam: {
-      eyebrow: "Korean History · 1급 · 실전",
+      eyebrow: "Korean History · 심화 · 실전",
       headline: "자료를 읽고, 시험장처럼 판단하기",
       leadKey: "한능검 심화 기출 유형 그대로. 자료 한 편을 읽고 다섯 보기 중 고릅니다. 보기 다섯은 모두 실제 사실 — 자료와 맞는 하나만 정답이에요.",
       leadTouch: "한능검 심화 기출 유형 그대로. 자료를 읽고 다섯 보기 중 하나를 누르세요. 보기 다섯은 모두 실제 사실 — 자료와 맞는 하나만 정답이에요.",
@@ -91,6 +92,23 @@
       leadKey: "76~80회 기출 보기 중 2번 이상 나온 선지만 4지선다로 바꿨습니다. 선지를 보고 해당하는 시대·왕·나라·사건을 고르세요. 해설에 나온 회차·번호가 모두 나와요.",
       leadTouch: "76~80회 기출 보기 중 2번 이상 나온 선지만 4지선다로 바꿨습니다. 해설에 나온 회차·번호가 모두 나와요.",
       stats: "기출 선지",
+    },
+  };
+
+  if (IS_BASIC) TAB_TEXT = {
+    concept: {
+      eyebrow: "Korean History · 기본 · 개념",
+      headline: "기본부터 한 문제씩",
+      leadKey: "한능검 기본(4~6급) 범위의 핵심 개념을 시대 비중대로 냅니다. 번호를 누르거나 클릭해서 고르면 보기마다 설명이 붙어요. Enter 로 다음 문제.",
+      leadTouch: "한능검 기본(4~6급) 범위의 핵심 개념을 시대 비중대로 냅니다. 보기를 누르면 바로 밑에 설명이 붙어요.",
+      stats: "개념 문제",
+    },
+    exam: {
+      eyebrow: "Korean History · 기본 · 실전",
+      headline: "자료를 읽고 네 보기 중 하나",
+      leadKey: "한능검 기본 유형의 4지선다. 짧은 자료를 읽고 고르면 보기마다 풀이가 붙습니다. 1~4 로 고르고 Enter 로 다음 문제.",
+      leadTouch: "한능검 기본 유형의 4지선다. 짧은 자료를 읽고 고르면 보기마다 풀이가 붙습니다.",
+      stats: "실전 문제",
     },
   };
 
@@ -557,7 +575,7 @@
 
   function switchTab(t) {
     if (t === "mock") {
-      if (!IS_INVEST) openMock();
+      if (SUBJECT === "hansa") openMock();
       return;
     }
     var wasMock = mockOn;
@@ -582,7 +600,7 @@
       el.setAttribute("aria-selected", on ? "true" : "false");
     });
     slide("tabSeg", document.querySelector('[data-tab="mock"]'));
-    $("eyebrow").textContent = "Korean History · 1급 · 모의고사";
+    $("eyebrow").textContent = "Korean History · 심화 · 모의고사";
     $("headline").textContent = "인쇄해서, 시험장처럼 80분";
     $("leadKey").textContent = $("leadTouch").textContent = "회차마다 문제지와 해설지를 따로 내려받을 수 있어요. 언제든 다시 받을 수 있습니다.";
     $("dock").classList.remove("is-on");
@@ -644,8 +662,8 @@
 
   // ---------- 기록 옮기기 ----------
   // 서버가 없어서 기록은 기기마다 따로 남는다. 두 탭 기록을 코드 한 줄로 바꿔 복사·붙여넣기로 옮긴다
-  var CODE_PREFIX = IS_INVEST ? "INVEST1." : "HANSA2.";
-  var OLD_PREFIX = IS_INVEST ? "INVEST0." : "HANSA1.";
+  var CODE_PREFIX = IS_INVEST ? "INVEST1." : IS_BASIC ? "BASIC1." : "HANSA2.";
+  var OLD_PREFIX = IS_INVEST ? "INVEST0." : IS_BASIC ? "BASIC0." : "HANSA1.";
   function exportText() {
     return CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(stats))));
   }
@@ -942,6 +960,8 @@
     $("siteFoot").textContent = IS_INVEST
       ? "투자자산운용사 세부과목 출제 비중(100문항 기준)대로 개념 " + BANK_SIZE.concept + "문항 · 실전 " + BANK_SIZE.exam +
         "문항 중 랜덤 출제 · 문제는 출제 범위를 바탕으로 새로 쓴 것입니다 · 기록은 이 브라우저에만 저장됩니다"
+      : IS_BASIC
+      ? "한국사능력검정 기본(4~6급) 범위에서 개념 " + BANK_SIZE.concept + "문항 · 실전 " + BANK_SIZE.exam + "문항 중 시대 비중대로 랜덤 출제 · 문제는 새로 쓴 것입니다 · 기록은 이 브라우저에만 저장됩니다"
       : "한국사능력검정 심화 출제 비중으로 구석기 ~ 노무현 정부 범위에서 개념 " + BANK_SIZE.concept + "문항 · 실전 " + BANK_SIZE.exam +
         "문항 중 랜덤 출제 · 선지 선별 " + BANK_SIZE.seonji + "문항 · 왕 맞추기 " + KINGS.length + "명 · 기출 선지 " + BANK_SIZE.gichul + "문항 · 기록은 이 브라우저에만 저장됩니다";
     $("eraHeadTitle").textContent = IS_INVEST ? "세부과목별" : "시대별";
@@ -1015,7 +1035,7 @@
     $("leadKey").textContent = text.leadKey;
     $("leadTouch").textContent = text.leadTouch;
     $("statsTab").textContent = text.stats;
-    $("maxKey").textContent = tab === "exam" && !IS_INVEST ? "5" : "4";
+    $("maxKey").textContent = tab === "exam" && SUBJECT === "hansa" ? "5" : "4";
 
     var panel = $("qPanel");
     panel.classList.toggle("exam", tab === "exam");

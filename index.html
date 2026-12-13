@@ -31,10 +31,10 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;600;700&family=Nanum+Pen+Script&display=swap"
     />
-    <link rel="stylesheet" href="styles.css?v=20261031b" />
-    <!-- 과목: 주소 ?s=invest 면 투자자산운용사, 아니면 한국사 -->
+    <link rel="stylesheet" href="styles.css?v=20261213b" />
+    <!-- 과목: 주소 ?s=invest 면 투자자산운용사, ?s=basic 이면 한국사 기본, 아니면 한국사 심화 -->
     <script>
-      window.SUBJECT = new URLSearchParams(location.search).get("s") === "invest" ? "invest" : "hansa";
+      window.SUBJECT = (function (s) { return s === "invest" || s === "basic" ? s : "hansa"; })(new URLSearchParams(location.search).get("s"));
       document.documentElement.setAttribute("data-subject", window.SUBJECT);
     </script>
   </head>
@@ -54,7 +54,11 @@
       <p class="subjects-title">탈기술원을 향하여</p>
       <a class="subj subj-hansa" data-subject="hansa" href="./">
         <span class="subj-mark" aria-hidden="true">史</span>
-        <span class="subj-text"><span class="subj-name">한국사</span><span class="subj-sub">능력검정 심화 · 1급</span></span>
+        <span class="subj-text"><span class="subj-name">한국사 심화</span><span class="subj-sub">능력검정 심화 · 1~3급</span></span>
+      </a>
+      <a class="subj subj-basic" data-subject="basic" href="./?s=basic">
+        <span class="subj-mark" aria-hidden="true">史</span>
+        <span class="subj-text"><span class="subj-name">한국사 기본</span><span class="subj-sub">능력검정 기본 · 4~6급</span></span>
       </a>
       <a class="subj subj-invest" data-subject="invest" href="./?s=invest">
         <span class="subj-mark" aria-hidden="true">₩</span>
@@ -232,13 +236,19 @@
     <!-- 문제 은행: 과목에 따라 골라 읽는다. 새 문제는 각 파일 맨 아래에 덧붙인다 (줄 순서가 오답 노트 id) -->
     <script>
       (function () {
-        var v = "?v=20261122g";
+        var v = "?v=20261213b";
         var files;
         if (window.SUBJECT === "invest") {
           var ids = ["tax", "products", "realestate", "alt", "global", "analysis", "risk", "ethics", "law", "kofia", "equity", "bond", "deriv", "perf", "macro", "portfolio"];
           files = ["data/invest/eras.js"]
             .concat(ids.map(function (id) { return "data/invest/concept/" + id + ".js"; }))
             .concat(ids.map(function (id) { return "data/invest/exam/" + id + ".js"; }));
+        } else if (window.SUBJECT === "basic") {
+          // 한국사 기본: 개념·실전만
+          var beras = ["prehistory", "gojoseon", "three", "nambuk", "goryeo", "joseon1", "joseon2", "modern", "colonial", "contemporary"];
+          files = ["data/basic/eras.js"]
+            .concat(beras.map(function (id) { return "data/basic/concept/" + id + ".js"; }))
+            .concat(beras.map(function (id) { return "data/basic/exam/" + id + ".js"; }));
         } else {
           var eras = ["prehistory", "gojoseon", "three", "nambuk", "goryeo", "joseon1", "joseon2", "modern", "colonial", "contemporary"];
           files = ["data/eras.js"]

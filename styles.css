@@ -2147,7 +2147,11 @@ button:disabled {
 [data-subject="invest"] .tab-mock,
 [data-subject="invest"] .tab-seonji,
 [data-subject="invest"] .tab-king,
-[data-subject="invest"] .tab-gichul {
+[data-subject="invest"] .tab-gichul,
+[data-subject="basic"] .tab-mock,
+[data-subject="basic"] .tab-seonji,
+[data-subject="basic"] .tab-king,
+[data-subject="basic"] .tab-gichul {
   display: none;
 }
 .mock {
@@ -2243,4 +2247,41 @@ body.show-mock .dock {
   color: #fff;
   background: var(--seal);
   box-shadow: none;
+}
+
+/* 한국사 기본 배너: 청록빛 (심화는 금빛, 투자자산운용사는 하늘빛) */
+.subj-basic.is-on {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(116, 189, 168, 0.22), transparent 60%),
+    rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(116, 189, 168, 0.45),
+    0 18px 40px -24px rgba(116, 189, 168, 0.6);
+}
+.subj-basic.is-on .subj-mark {
+  color: #06170f;
+  background: linear-gradient(180deg, #a6e0cc, #74bda8);
+  box-shadow: 0 8px 20px -8px rgba(116, 189, 168, 0.8);
+}
+/* 배너가 세 개 — 휴대폰 위쪽 줄은 세 칸 */
+@media (max-width: 899px) {
+  .subjects {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+/* 휴대폰: 과목 탭 세 칸 — 동그란 표식은 빼고 이름만 */
+@media (max-width: 639px) {
+  .subj .subj-mark {
+    display: none;
+  }
+  .subj {
+    justify-content: center;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .subj-name {
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
 }
